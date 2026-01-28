@@ -1,11 +1,13 @@
 package ru.practicum.ewm.controller.admin;
 
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.Positive;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -25,12 +27,13 @@ import java.util.List;
 @RequestMapping(path = "/admin/events")
 @RequiredArgsConstructor
 @Slf4j
+@Validated
 public class AdminEventController {
     private final EventFacadeService eventFacadeService;
 
     @GetMapping
     public List<EventFullDto> find(
-            @ParameterObject EventsFilter filter,
+            @Valid @ParameterObject EventsFilter filter,
             @PageableDefault(page = 0, size = 10) Pageable pageable) {
         return eventFacadeService.findAdminEventsWithFilter(filter, pageable);
     }
@@ -38,7 +41,7 @@ public class AdminEventController {
     @PatchMapping("/{eventId}")
     public EventFullDto update(
             @Positive @PathVariable Long eventId,
-            @RequestBody EventUpdateDto dto) throws ConditionsException, ConflictException {
+            @Valid @RequestBody EventUpdateDto dto) throws ConditionsException, ConflictException {
         return eventFacadeService.updateAdmin(eventId, dto);
     }
 }

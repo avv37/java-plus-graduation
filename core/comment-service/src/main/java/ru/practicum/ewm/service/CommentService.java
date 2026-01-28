@@ -4,7 +4,6 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.validation.annotation.Validated;
 import ru.practicum.ewm.dto.comment.CommentDto;
 import ru.practicum.ewm.dto.comment.CommentUpdateDto;
 import ru.practicum.ewm.dto.user.UserDto;
@@ -20,14 +19,13 @@ import java.util.Objects;
 
 @Service
 @RequiredArgsConstructor
-@Validated
 @Slf4j
 public class CommentService {
     private final CommentRepository commentRepository;
     private final CommentMapper commentMapper;
 
 
-    public CommentDto getCommentDto(Comment comment, UserDto userDto) throws ConditionsException {
+    public CommentDto getCommentDto(Comment comment, UserDto userDto) {
         return commentMapper.toDto(comment).toBuilder()
                 .authorName(userDto.getName())
                 .build();
@@ -38,7 +36,7 @@ public class CommentService {
     }
 
     @Transactional
-    public CommentDto create(CommentUpdateDto entity, Long userId, UserDto userDto) throws ConditionsException {
+    public CommentDto create(CommentUpdateDto entity, Long userId, UserDto userDto) {
         log.info("Создать комментарий {}: {}", userId, entity);
         Comment comment = Comment.builder()
                 .authorId(userId)

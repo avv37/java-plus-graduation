@@ -5,6 +5,6 @@ CREATE TABLE IF NOT EXISTS comments
     event_id   BIGINT                                              NOT NULL,
     text       VARCHAR(2000)                                       NOT NULL,
     created    TIMESTAMP                                           NOT NULL DEFAULT now(),
-    updated    TIMESTAMP                                                    DEFAULT NULL,
+    updated    TIMESTAMP,
     is_deleted BOOLEAN                                             NOT NULL DEFAULT false
     );

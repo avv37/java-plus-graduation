@@ -1,5 +1,6 @@
 package ru.practicum.ewm.controller;
 
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.Positive;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -7,6 +8,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -29,6 +31,7 @@ import java.util.List;
 @RequestMapping(path = "/users/{userId}/events")
 @RequiredArgsConstructor
 @Slf4j
+@Validated
 public class UserEventsController {
     private final EventFacadeService eventFacadeService;
 
@@ -45,7 +48,7 @@ public class UserEventsController {
     @ResponseStatus(HttpStatus.CREATED)
     public EventFullDto create(
             @Positive @PathVariable Long userId,
-            @RequestBody EventNewDto dto) throws ConditionsException {
+            @Valid  @RequestBody EventNewDto dto) throws ConditionsException {
         log.info("Создать мероприятие, userId {}, EventNewDto {}", userId, dto);
         return eventFacadeService.create(dto, userId);
     }
@@ -62,7 +65,7 @@ public class UserEventsController {
     public EventFullDto update(
             @Positive @PathVariable Long userId,
             @Positive @PathVariable Long eventId,
-            @RequestBody EventUpdateDto dto) throws ConditionsException, ConflictException {
+            @Valid @RequestBody EventUpdateDto dto) throws ConditionsException, ConflictException {
         log.info("Изменить мероприятие, eventId {},userId {}", eventId, userId);
         return eventFacadeService.update(userId, eventId, dto);
     }

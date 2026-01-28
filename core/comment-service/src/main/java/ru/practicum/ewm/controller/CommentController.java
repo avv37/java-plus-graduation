@@ -1,8 +1,10 @@
 package ru.practicum.ewm.controller;
 
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -14,6 +16,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import ru.practicum.ewm.core.interfaceValidation.CreateValidation;
+import ru.practicum.ewm.core.interfaceValidation.UpdateValidation;
 import ru.practicum.ewm.dto.comment.CommentDto;
 import ru.practicum.ewm.dto.comment.CommentUpdateDto;
 import ru.practicum.ewm.exception.ConditionsException;
@@ -25,28 +29,31 @@ import java.util.Map;
 @Slf4j
 @RestController
 @RequestMapping(path = "/comments")
+@Validated
 @RequiredArgsConstructor
 public class CommentController {
     private final CommentFacadeService commentFacadeService;
 
     @GetMapping(path = "/{id}")
     @ResponseStatus(HttpStatus.OK)
-    public CommentDto findById(@PathVariable Long id) throws ConditionsException {
+    public CommentDto findById(@PathVariable Long id) {
         return commentFacadeService.findById(id);
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
+    @Validated(CreateValidation.class)
     public CommentDto create(
-            @RequestBody CommentUpdateDto dto,
-            @RequestHeader("X-User-Id") Long userId) throws ConditionsException {
+            @Valid @RequestBody CommentUpdateDto dto,
+            @RequestHeader("X-User-Id") Long userId) {
         return commentFacadeService.create(dto, userId);
     }
 
     @PatchMapping(path = "/{commentId}")
     @ResponseStatus(HttpStatus.OK)
+    @Validated(UpdateValidation.class)
     public CommentDto update(
-            @RequestBody CommentUpdateDto dto,
+            @Valid @RequestBody CommentUpdateDto dto,
             @RequestHeader("X-User-Id") Long userId,
             @PathVariable Long commentId) throws ConditionsException {
         return commentFacadeService.update(dto, commentId, userId);

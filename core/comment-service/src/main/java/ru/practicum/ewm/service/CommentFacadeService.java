@@ -1,14 +1,10 @@
 package ru.practicum.ewm.service;
 
 import feign.FeignException;
-import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
-import org.springframework.validation.annotation.Validated;
 import ru.practicum.ewm.client.UserClient;
-import ru.practicum.ewm.core.interfaceValidation.CreateValidation;
-import ru.practicum.ewm.core.interfaceValidation.UpdateValidation;
 import ru.practicum.ewm.dto.comment.CommentDto;
 import ru.practicum.ewm.dto.comment.CommentUpdateDto;
 import ru.practicum.ewm.dto.user.UserDto;
@@ -25,14 +21,13 @@ import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
-@Validated
 @Slf4j
 public class CommentFacadeService {
     private final UserClient userClient;
     private final CommentMapper commentMapper;
     private final CommentService commentService;
 
-    public CommentDto findById(Long id) throws ConditionsException {
+    public CommentDto findById(Long id) {
         log.info("Найти комментарий {}", id);
         Comment comment = commentService.getCommentById(id);
         Long authorId = comment.getAuthorId();
@@ -40,16 +35,14 @@ public class CommentFacadeService {
         return commentService.getCommentDto(comment, userDto);
     }
 
-    @Validated(CreateValidation.class)
-    public CommentDto create(@Valid CommentUpdateDto entity, Long userId) throws ConditionsException {
+    public CommentDto create(CommentUpdateDto entity, Long userId) {
         log.info("Создать комментарий {}: {}", userId, entity);
         UserDto userDto = getUserOrThrow(userId);
 
         return commentService.create(entity, userId, userDto);
     }
 
-    @Validated(UpdateValidation.class)
-    public CommentDto update(@Valid CommentUpdateDto dto, Long commentId, Long userId) throws ConditionsException {
+    public CommentDto update(CommentUpdateDto dto, Long commentId, Long userId) throws ConditionsException {
         log.info("Изменить комментарий: userId {}; commentId {}; dto {}", userId, commentId, dto);
         UserDto userDto = getUserOrThrow(userId);
         return commentService.update(dto, commentId, userId, userDto);
@@ -72,7 +65,6 @@ public class CommentFacadeService {
                 .deleted(true)
                 .isAdmin(true)
                 .build();
-        // возможно, не authorId, а null?
         commentService.update(dto, commentId, authorId, userDto);
     }
 

@@ -2,13 +2,11 @@ package ru.practicum.ewm.service;
 
 import feign.FeignException;
 import jakarta.servlet.http.HttpServletRequest;
-import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
-import org.springframework.validation.annotation.Validated;
 import ru.practicum.ewm.client.CommentClient;
 import ru.practicum.ewm.client.RequestClient;
 import ru.practicum.ewm.client.UserClient;
@@ -37,7 +35,6 @@ import java.util.stream.Collectors;
 
 @Slf4j
 @Service
-@Validated
 @RequiredArgsConstructor
 public class EventFacadeService {
     private final EventMapper mapper;
@@ -48,7 +45,8 @@ public class EventFacadeService {
     private final StatsService statsService;
     private final EventService eventService;
 
-    public EventFullDto create(@Valid EventNewDto dto, Long userId) throws ConditionsException {
+
+    public EventFullDto create(EventNewDto dto, Long userId) throws ConditionsException {
         UserDto userDto = getUserOrThrow(userId);
         log.info("получен пользователь {}", userDto.getName());
         Event event = eventService.create(dto, userDto);
@@ -58,7 +56,7 @@ public class EventFacadeService {
                 .build();
     }
 
-    public EventFullDto update(Long userId, Long eventId, @Valid EventUpdateDto dto) throws ConditionsException, ConflictException {
+    public EventFullDto update(Long userId, Long eventId, EventUpdateDto dto) throws ConditionsException, ConflictException {
         UserDto userDto = getUserOrThrow(userId);
         Event event = eventService.update(userId, eventId, dto, userDto);
         Long calcConfirmedRequests = getConfirmedRequests(eventId);
@@ -72,7 +70,7 @@ public class EventFacadeService {
                 .build();
     }
 
-    public EventFullDto updateAdmin(Long eventId, @Valid EventUpdateDto dto) throws ConditionsException, ConflictException {
+    public EventFullDto updateAdmin(Long eventId, EventUpdateDto dto) throws ConditionsException, ConflictException {
         Event event = eventService.updateAdmin(eventId, dto);
 
         Long userId = event.getInitiatorId();
@@ -132,7 +130,7 @@ public class EventFacadeService {
     }
 
     public EventFullDto getEventById(Long eventId) {
-        Event event = eventService.getEvent(eventId); //getEventOrThrow(eventId);
+        Event event = eventService.getEvent(eventId);
 
         Long calcConfirmedRequests = getConfirmedRequests(eventId);
         Long calcView = statsService.getViewsForEvent(eventId);
@@ -170,7 +168,7 @@ public class EventFacadeService {
     }
 
     public List<EventShortDto> findPublicEventsWithFilter(
-            @Valid EventsFilter filter,
+            EventsFilter filter,
             Pageable pageable,
             HttpServletRequest request) {
 
@@ -222,7 +220,7 @@ public class EventFacadeService {
 
     }
 
-    public List<EventFullDto> findAdminEventsWithFilter(@Valid EventsFilter filter, Pageable pageable) {
+    public List<EventFullDto> findAdminEventsWithFilter(EventsFilter filter, Pageable pageable) {
         // Получаем события из БД — через транзакционный сервис
         Page<Event> eventsPage = eventService.findEventsWithFilter(filter, pageable, true);
         if (eventsPage.isEmpty()) {
