@@ -3,6 +3,7 @@ package ru.practicum.ewm.service;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ru.practicum.ewm.configuration.KafkaConfig;
@@ -18,9 +19,15 @@ import java.time.Instant;
 @RequiredArgsConstructor
 public class UserActionService {
     private final UserActionRepository userActionRepository;
-    private final KafkaConfig kafkaConfig;
     private final double epsilon = 1e-10;
+    @Value("${user-action.view:0.4}")
+    Double viewValue;
 
+    @Value("${user-action.register:0.8}")
+    Double registerValue;
+
+    @Value("${user-action.like:1.0}")
+    Double likeValue;
 
     @Transactional
     public void updateAction(ConsumerRecord<String, UserActionAvro> record) {
@@ -32,9 +39,9 @@ public class UserActionService {
 
         // Получаем вес нового действия
         double newRating = switch (actionTypeAvro) {
-            case VIEW -> kafkaConfig.getView();
-            case REGISTER -> kafkaConfig.getRegister();
-            case LIKE -> kafkaConfig.getLike();
+            case VIEW -> viewValue;
+            case REGISTER -> registerValue;
+            case LIKE -> likeValue;
         };
         log.debug("newRating = {}", newRating);
         UserAction userAction = userActionRepository

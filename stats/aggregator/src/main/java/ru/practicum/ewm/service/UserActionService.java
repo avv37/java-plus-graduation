@@ -2,6 +2,7 @@ package ru.practicum.ewm.service;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import ru.practicum.ewm.configuration.KafkaConfig;
 import ru.practicum.ewm.stats.avro.ActionTypeAvro;
@@ -35,7 +36,14 @@ public class UserActionService {
      */
     private final Map<Long, Map<Long, Double>> eventMinWeightSums = new ConcurrentHashMap<>();
     private final double epsilon = 1e-10;
-    private final KafkaConfig kafkaConfig;
+    @Value("${user-action.view:0.4}")
+    Double viewValue;
+
+    @Value("${user-action.register:0.8}")
+    Double registerValue;
+
+    @Value("${user-action.like:1.0}")
+    Double likeValue;
 
     public List<EventSimilarityAvro> updateSimilarity(UserActionAvro userActionAvro) {
         long userId = userActionAvro.getUserId();
@@ -48,9 +56,9 @@ public class UserActionService {
         double oldWeight = userMaxWeight.getOrDefault(userId, 0.0);
         // Получаем вес нового действия
         double newWeight = switch (actionTypeAvro) {
-            case VIEW -> kafkaConfig.getView();
-            case REGISTER -> kafkaConfig.getRegister();
-            case LIKE -> kafkaConfig.getLike();
+            case VIEW -> viewValue;
+            case REGISTER -> registerValue;
+            case LIKE -> likeValue;
         };
 
         if (Math.abs(newWeight - oldWeight) < epsilon) {

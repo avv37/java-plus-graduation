@@ -15,8 +15,6 @@ import ru.practicum.ewm.stats.avro.EventSimilarityAvro;
 @RequiredArgsConstructor
 public class EventSimilarityService {
     private final EventSimilarityRepository eventSimilarityRepository;
-    private final KafkaConfig kafkaConfig;
-    private final double epsilon = 1e-10;
 
     @Transactional
     public void updateSimilarity(ConsumerRecord<String, EventSimilarityAvro> record) {

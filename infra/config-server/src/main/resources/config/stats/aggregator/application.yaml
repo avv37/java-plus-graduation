@@ -10,9 +10,6 @@ kafka:
     bootstrap-servers: localhost:9092
     events-similarity-topic: stats.events-similarity.v1
     user-action-topic: stats.user-actions.v1
-    view: 0.4
-    register: 0.8
-    like: 1
     producer:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
       value-serializer: ru.practicum.ewm.kafka.serializer.GeneralAvroSerializer
@@ -30,6 +27,11 @@ kafka:
         session.timeout.ms: 30000
         max.poll.interval.ms: 300000
         heartbeat.interval.ms: 10000
+
+user-action:
+  view: 0.4
+  register: 0.8
+  like: 1.0
 
 management:
   endpoints:

@@ -24,9 +24,6 @@ spring:
 kafka:
   analyzer:
     bootstrap-servers: localhost:9092
-    view: 0.4
-    register: 0.8
-    like: 1
     consumers:
       user-action:
         topic: stats.user-actions.v1
@@ -52,6 +49,11 @@ kafka:
           enable.auto.commit: false
           fetch.max.wait.ms: 1000
           max.partition.fetch.bytes: 1048576
+
+user-action:
+  view: 0.4
+  register: 0.8
+  like: 1.0
 
 grpc:
   server:

@@ -12,11 +12,6 @@ import java.util.Optional;
 public interface EventSimilarityRepository extends JpaRepository<EventSimilarity, Long> {
     Optional<EventSimilarity> findByEvent1AndEvent2(Long event1, Long event2);
 
-    @Query("SELECT es FROM EventSimilarity es " +
-            "WHERE (es.event1 = :eventId OR es.event2 = :eventId) " +
-            "ORDER BY es.similarity DESC")
-    List<EventSimilarity> findSimilarEventsForEvent(@Param("eventId") Long eventId, Pageable pageable);
-
 
     @Query("SELECT es FROM EventSimilarity es WHERE es.event1 = :eventId OR es.event2 = :eventId")
     List<EventSimilarity> findAllByEventId(@Param("eventId") long eventId);
