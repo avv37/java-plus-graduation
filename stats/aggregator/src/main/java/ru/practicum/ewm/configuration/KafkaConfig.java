@@ -13,9 +13,6 @@ public class KafkaConfig {
     private String bootstrapServers;
     private String eventsSimilarityTopic;
     private String userActionTopic;
-    private Double view;
-    private Double register;
-    private Double like;
 
     private Producer producer = new Producer();
     private Consumer consumer = new Consumer();
